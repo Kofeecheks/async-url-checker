@@ -1,0 +1,37 @@
+name: async-url-checker
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      CORS_ORIGIN: http://localhost:8080
+      URL_CHECK_TIMEOUT_MS: 15000
+      URL_CHECK_DELAY_MAX_MS: 10000
+    ports:
+      - '3000:3000'
+    init: true
+    restart: unless-stopped
+    networks:
+      - checker
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - '8080:8080'
+    init: true
+    restart: unless-stopped
+    networks:
+      - checker
+
+networks:
+  checker:
+    driver: bridge
