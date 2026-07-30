@@ -8,7 +8,7 @@ WORKDIR /workspace
 COPY package.json package-lock.json ./
 COPY apps/api/package.json apps/api/package.json
 COPY apps/web/package.json apps/web/package.json
-RUN --mount=type=cache,target=/root/.npm npm ci
+RUN --mount=type=cache,id=url-checker-web-build,target=/root/.npm npm ci
 
 COPY apps/web apps/web
 RUN npm run build --workspace=@url-checker/web

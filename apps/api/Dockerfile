@@ -9,7 +9,7 @@ COPY package.json package-lock.json ./
 COPY apps/api/package.json apps/api/package.json
 COPY apps/web/package.json apps/web/package.json
 
-RUN --mount=type=cache,target=/root/.npm npm ci
+RUN --mount=type=cache,id=url-checker-api-build,target=/root/.npm npm ci
 
 FROM dependencies AS build
 COPY apps/api apps/api
@@ -23,9 +23,8 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 COPY apps/api/package.json apps/api/package.json
 COPY apps/web/package.json apps/web/package.json
-RUN --mount=type=cache,target=/root/.npm \
-    npm ci --omit=dev --workspace=@url-checker/api --include-workspace-root=false \
-    && npm cache clean --force
+RUN --mount=type=cache,id=url-checker-api-production,target=/root/.npm \
+    npm ci --omit=dev --workspace=@url-checker/api --include-workspace-root=false
 
 COPY --from=build --chown=node:node /workspace/apps/api/dist apps/api/dist
 
