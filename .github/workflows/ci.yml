@@ -28,3 +28,24 @@ jobs:
 
       - name: Run quality checks
         run: npm run check
+
+  docker-smoke:
+    name: Docker smoke test
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build and start services
+        run: docker compose up --build --wait
+
+      - name: Verify web and API
+        run: |
+          curl --fail --silent --show-error http://127.0.0.1:8080/ > /dev/null
+          test "$(curl --fail --silent --show-error http://127.0.0.1:3000/api/jobs)" = "[]"
+
+      - name: Stop services
+        if: always()
+        run: docker compose down --volumes
